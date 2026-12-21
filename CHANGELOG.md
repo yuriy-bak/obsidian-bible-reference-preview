@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.7 - Numbered list items are not book numbers
 
 - A numbered list item is no longer taken for a book number: "1. John 3:16" at the start of a line is John 3:16 in the editor too, as in reading mode (it used to be 1 John). "1.John", "1 John" and "1. John" inside a line stay 1 John.
 

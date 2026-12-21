@@ -18,9 +18,9 @@ Write `John 3:16` in a note and read the verse right next to it, in a floating w
 - **Find where a passage is quoted** across all your notes, with a short context for each usage.
 - **Desktop and mobile:** Windows, macOS, Linux, Android and iOS. Russian and English interface.
 
-## What's new in 0.3.6
+## What's new in 0.3.7
 
-- **Clean plugin check:** the styles no longer use `display: contents` and `:has`, which Obsidian's plugin check warned about; the translation list looks and works as before.
+- **Numbered lists:** "1. John 3:16" at the start of a line is the first item of a list with John 3:16, not 1 John 3:16, in the editor as in reading mode.
 
 From 0.3.5:
 
