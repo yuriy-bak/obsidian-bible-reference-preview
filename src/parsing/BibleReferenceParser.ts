@@ -23,7 +23,7 @@ type NormalizedLine = {
 };
 
 // Bump when the parsing rules change, so indexes built by the old rules are rebuilt.
-export const BIBLE_REFERENCE_PARSER_VERSION = 3;
+export const BIBLE_REFERENCE_PARSER_VERSION = 4;
 
 /**
  * Identifies what the parser recognizes: the rules version and the book aliases.
@@ -140,9 +140,16 @@ export class BibleReferenceParser {
         const offsets: number[] = [];
         let lastCharacter = "";
         let pendingSpaceOffset = -1;
+        const listMarkerEnds = findOrderedListMarkerEnds(text);
+        let listMarkerEnd = -1;
 
         for (let index = 0; index < text.length; index += 1) {
-            const normalizedCharacters = normalizeSearchCharacter(text[index]);
+            const markerEnd = listMarkerEnds.get(index);
+            if (markerEnd !== undefined) {
+                listMarkerEnd = markerEnd;
+            }
+            // An ordered list marker ("1.", "1)") is Markdown, not a book number: reading mode never sees it.
+            const normalizedCharacters = index < listMarkerEnd ? " " : normalizeSearchCharacter(text[index]);
 
             for (let characterIndex = 0; characterIndex < normalizedCharacters.length; characterIndex += 1) {
                 const character = normalizedCharacters[characterIndex];
@@ -525,6 +532,20 @@ const MAY_CONTAIN_REFERENCE_PATTERN = /[0-9\u0660-\u0669\u06F0-\u06F9]/u;
 const BIG_BOOK_BODY_PATTERN = /\d+:\d+(?:-\d+:\d+|-\d+|,\d+)*(?:;\d+:\d+(?:-\d+:\d+|-\d+|,\d+)*)*/y;
 // One-chapter books also accept the "1:N" form ("Jude 1:5"); any other chapter number is not a reference.
 const SHORT_BOOK_BODY_PATTERN = /(?:1:)?\d+(?:-\d+|,\d+)*(?:;(?:1:)?\d+(?:-\d+|,\d+)*)*(?!\d*:)/y;
+
+// An ordered list marker at the start of a line, after an indent, quote markers and bullets:
+// "1. John 3:16" is the first item of a list with "John 3:16", not "1 John 3:16".
+const ORDERED_LIST_MARKER_PATTERN = /^((?:[ \t]*(?:>|[-*+](?=[ \t])))*[ \t]*)(\d{1,9}[.)])(?=[ \t])/gmu;
+
+/** Where each ordered list marker starts in the text, with the index right after it. */
+function findOrderedListMarkerEnds(text: string): Map<number, number> {
+    const markerEnds = new Map<number, number>();
+    for (const match of text.matchAll(ORDERED_LIST_MARKER_PATTERN)) {
+        const start = match.index + match[1].length;
+        markerEnds.set(start, start + match[2].length);
+    }
+    return markerEnds;
+}
 
 // Line breaks end a reference; other whitespace is a space.
 const LINE_BREAK = "\n";

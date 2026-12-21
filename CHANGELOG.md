@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A numbered list item is no longer taken for a book number: "1. John 3:16" at the start of a line is John 3:16 in the editor too, as in reading mode (it used to be 1 John). "1.John", "1 John" and "1. John" inside a line stay 1 John.
+
 ## 0.3.6 - No style warnings in the plugin check
 
 - The plugin check in Obsidian's catalog no longer warns about `display: contents` and `:has` in the styles: the translation list lays out its drag handle and delete button without them, and the hint under the list heading goes away with the last translation.

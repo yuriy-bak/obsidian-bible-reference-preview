@@ -48,6 +48,32 @@ module.exports = async () => {
     { book: 43, chapterStart: 3, verseStart: 16, chapterEnd: 3, verseEnd: 16 },
   ]);
   assert.deepStrictEqual(parser.parse("Ин\n3:16"), []);
+  // An ordered list marker at the line start is Markdown, not a book number ("1. Ин3:16" is John,
+  // as reading mode shows it); "1.Кор", "1 Кор" and "1. Кор" inside a line stay 1 Corinthians.
+  const markerSamples = [
+    ["1. Кор 13:4", "Кор 13:4", 0],
+    ["1. Ин3:16", "Ин3:16", 43],
+    ["1) Ин 3:16", "Ин 3:16", 43],
+    ["1. Кор 13:4", "Кор 13:4", 0],
+    ["1. Ин3:16", "Ин3:16", 43],
+    ["1) Ин 3:16", "Ин 3:16", 43],
+    ["  12.\tКор 13:4", "Кор 13:4", 0],
+    ["> 1. Кор 13:4", "Кор 13:4", 0],
+    ["- 1. Кор 13:4", "Кор 13:4", 0],
+    ["текст\n1. Кор 13:4", "Кор 13:4", 0],
+    ["1. 1 Кор 13:4", "1 Кор 13:4", 46],
+    ["1.Кор 13:4", "1.Кор 13:4", 46],
+    ["1 Кор 13:4", "1 Кор 13:4", 46],
+    ["см. 1. Кор 13:4", "1. Кор 13:4", 46],
+  ];
+  for (const [sample, text, book] of markerSamples) {
+    const markerMatches = parser.parseMatches(sample);
+    assert.strictEqual(markerMatches.length, book === 0 ? 0 : 1, JSON.stringify(sample));
+    if (book !== 0) {
+      assert.strictEqual(markerMatches[0].text, text, JSON.stringify(sample));
+      assert.strictEqual(markerMatches[0].references[0].book, book, JSON.stringify(sample));
+    }
+  }
   assert.deepStrictEqual(parser.parse("1\nКор 13:4"), []);
   assert.deepStrictEqual(parser.parse("Ин 3:16 и\n\nРим 8:28").map((reference) => reference.book), [43, 45]);
   const secondLineMatches = parser.parseMatches("текст\nИн 3:16");
