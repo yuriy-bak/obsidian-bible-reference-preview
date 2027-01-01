@@ -72,7 +72,7 @@ export function createBookMapping(books: BibleBook[], otherTranslationsBooks: Bi
         }
 
         for (let j = 3; j <= 8; j += 1) {
-            if (bookName.length >= j) {
+            if (bookName.length >= j && hasEnoughLettersForGeneratedAlias(bookName.slice(0, j))) {
                 collectGeneratedAlias(bookName.slice(0, j), book.id);
             }
         }
@@ -187,6 +187,13 @@ export function normalizeBookAlias(value: string): string {
 // from EPUB navigation ("Иов 1"). Kept as is, it breaks "Иов 14:1" into "Иов 1" + "4:1".
 export function removeChapterNumberFromAlias(alias: string): string {
     return alias.replace(/\s*[0-9٠-٩۰-۹]+$/, "");
+}
+
+// A generated prefix of a numbered book needs two letters after the number: "3 И" of "3 Иоанна"
+// would make "3 и 4" a reference. Names, abbreviations and the user's names keep any length
+// (a one-character Chinese abbreviation is a real one).
+function hasEnoughLettersForGeneratedAlias(prefix: string): boolean {
+    return (prefix.match(/\p{L}/gu)?.length ?? 0) >= 2;
 }
 
 function createAliasVariants(value: string): Set<string> {
