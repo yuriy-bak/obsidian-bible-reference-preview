@@ -80,4 +80,22 @@ module.exports = async () => {
   assert.deepStrictEqual(ids(new BibleReferenceParser(createCombinedBookMappingFromBibleIndexData(data, "kjv")), "Пс 22:1; Ps 23:1"), [19, 19]);
   delete data.translations.kjv;
   assert.deepStrictEqual(ids(new BibleReferenceParser(createCombinedBookMappingFromBibleIndexData(data, "rst")), "Ps 23:1"), []);
+  // A generated prefix needs two letters after the book number: "3 и 4" is not 3 John 4.
+  const numbered = [
+    { id: 11, name: "3 Царств", abbreviation: "3Цар", aliases: [], chapterCount: 22 },
+    { id: 43, name: "Иоанна", abbreviation: "Ин", aliases: [], chapterCount: 21 },
+    { id: 46, name: "1 Коринфянам", abbreviation: "1Кор", aliases: [], chapterCount: 16 },
+    { id: 63, name: "2 Иоанна", abbreviation: "2Ин", aliases: [], chapterCount: 1 },
+    { id: 64, name: "3 Иоанна", abbreviation: "3Ин", aliases: [], chapterCount: 1, customAliases: ["Т"] },
+  ];
+  const chinese = [{ id: 1, name: "创世记", abbreviation: "创", aliases: [], chapterCount: 50 }];
+  const numberedParser = new BibleReferenceParser(createBookMapping(numbered, [chinese]));
+  for (const text of ["3 и 4", "было 3 и 4 стиха", "2 и 3", "3и 4", "3 ц 5:1", "1 к 13:4"]) {
+    assert.deepStrictEqual(ids(numberedParser, text), [], text);
+  }
+  assert.deepStrictEqual(ids(numberedParser, "3 Ин 4; 3 ио 4; 3Иоанна 4"), [64, 64, 64]);
+  assert.deepStrictEqual(ids(numberedParser, "3 Ца 5:1 и 1 Ко 13:4"), [11, 46]);
+  // One-letter names set on purpose stay: the user's own and a translation's abbreviation.
+  assert.deepStrictEqual(ids(numberedParser, "Т 4"), [64]);
+  assert.deepStrictEqual(ids(numberedParser, "创 1:1"), [1]);
 };
